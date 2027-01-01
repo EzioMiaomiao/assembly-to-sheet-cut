@@ -1,4 +1,4 @@
 interface:
   display_name: "总装到板材下料"
-  short_description: "从装配资料识别平板件，核对用途、选材与数量，规划加工交付"
+  short_description: "按任务单核对板件、材料和加工数量，整理已有 DXF 分组核对图"
   default_prompt: "用 $assembly-to-sheet-cut 审查这套装配资料，列出能直接下料的板件、需要后加工的特征和影响交付的关键问题。"

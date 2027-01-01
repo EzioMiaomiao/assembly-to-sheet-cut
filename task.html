@@ -30,14 +30,14 @@ footer{padding:12px 6px;text-align:center}noscript{color:#a23b20}
 @media(max-width:780px){main{padding:0 9px;margin:10px auto}header{padding:13px 15px}h1{font-size:23px}svg{width:72px}nav{padding:0 13px 12px;grid-template-columns:1fr 1fr}nav button{font-size:15px;padding:6px 9px}nav small{font-size:12px}.row,details .row{display:block;padding:7px 9px}.key{padding:2px 6px;background:white}.values{padding:2px 0;gap:3px}label{padding:4px 6px;font-size:14px}aside{padding:13px}.bar h2{width:100%}details,#note{padding:10px 14px}#status{order:3}#cmd{font-size:14px}}
 @media print{main{margin:0}button:not([aria-pressed=true]),footer,summary,#status{display:none}article,aside{box-shadow:none}label:not(:has(:checked)){display:none}}
 </style></head>
-<body><main><article><header><div><h1>板材下料任务单</h1><p class="hint">切换预设会重置选项。选好后，把指令和资料一起发给 AI。</p></div>
+<body><main><article><header><div><h1>板材下料任务单</h1><p class="hint">先选预设，再按项目调整。切换预设会重置选项。</p></div>
 <svg viewBox="0 0 120 72" fill="none" stroke="#17435a" stroke-width="1.4" aria-hidden="true"><defs><g id="plate"><path d="M5 22 74 6 114 19 44 36 5 23Z"/><ellipse cx="23" cy="22" rx="4" ry="1.7" fill="white"/><ellipse cx="94" cy="19" rx="4" ry="1.7" fill="white"/><path d="m45 20 26-6 8 4-25 6Z" fill="white"/></g></defs><use href="#plate" y="28" fill="#97b4c6"/><use href="#plate" y="14" fill="#78caba"/><use href="#plate" fill="#dfefef"/></svg></header>
 <noscript>请用浏览器打开本地文件并启用 JavaScript，或使用 README 中的示例指令。</noscript>
 <nav aria-label="任务预设" id="presets"></nav><div id="rows"></div>
 <details id="advanced"><summary>更多条件　·　工况、材料范围、套数与排样</summary><div id="extra"></div></details>
 <div id="note"></div></article>
 <aside><div class="bar"><h2>给 AI 的任务指令</h2><span id="status" role="status"></span><button id="save">保存 TXT</button><button id="copy" class="primary">复制指令</button></div><p id="cmd" aria-live="polite"></p></aside>
-<footer>离线使用 · 仅生成指令，不读取文件、不运行仿真、不上传资料。实际执行取决于 AI 的工具和输入。</footer>
+<footer>任务单在本地生成指令。复制或保存后，把指令和项目资料一起交给 Agent。</footer>
 </main>
 <script>
 'use strict';
@@ -76,14 +76,15 @@ function render(){
  row('output','图纸 · 多选',out,true)+
  flags('附加项',dx?[['price','查市场参考价']]:[['old','复核已有仿真'],['report','附计算依据表'],['price','查市场参考价']]);
  $('rows').innerHTML=parts;
- let qty='<div class="row"><div class="key">需求数量</div><div class="values"><select aria-label="需求数量" name="count">'+['按资料核对','1 套','2 套','3 套','4 套','5 套','10 套','20 套','50 套','100 套'].map((v,i)=>'<option value="'+i+'" '+(s.count===i?'selected':'')+'>'+v+'</option>').join('')+'</select><small>不明确时只列每套用量，不默认整单数量。</small></div></div>';
+ let qty='<div class="row"><div class="key">需求数量</div><div class="values"><select aria-label="需求数量" name="count">'+['按资料核对','1 套','2 套','3 套','4 套','5 套','10 套','20 套','50 套','100 套'].map((v,i)=>'<option value="'+i+'" '+(s.count===i?'selected':'')+'>'+v+'</option>').join('')+'</select><small>套数未定时列每套用量。</small></div></div>';
  $('extra').innerHTML=(dx?'':row('loads','整机工况',loads,true)+(s.material?row('stock','候选材料',stock,true):''))+qty+
  (s.output.includes(2)?row('nest','排样目标',['采购成本低','用板张数少','余料便于复用']):'');
  $('advanced').querySelector('summary').textContent='更多条件　·　'+(dx?'':'工况、'+(s.material?'材料范围、':''))+'套数'+(s.output.includes(2)?'与排样':'');
- let data=dx?'附现有 DXF、已有订单说明即可。':'附总装与整机工况，说明力从哪里来。';
- let depth=dx?'无需总装或受力分析。':['只做经验初筛，不作承载保证。','简化合理时实际计算，不新跑仿真。','先算，必要时调用可用的本地求解器。','关键件要求实际仿真，条件不够时标为待验证。'][s.depth];
- $('note').textContent=data+depth+(s.output.includes(2)?' 整板排样需板幅、工艺间距及方向约束。':'')+(s.output.some(n=>n!==0)?' 生产出图需额外 CAD 或排样工具。':'')+(s.view&&!dx?' 已允许仅在总装副本上修改外观。':'');
- const a=['按板材下料任务单执行。',dx?'整理已有 DXF，核对文字与分区，核对图保留原尺寸及组内排布。':'从总装和工况找全板件，沿传力路径判断用途。'];
+ let data=dx?'附原图和已有的加工说明。':'附总装与整机工况，说明力从哪里来。';
+ let depth=dx?'按原图核对材料、板厚和分区。':['按传力路径筛出关键板件。','简化合理时实际计算，不新跑仿真。','先简算，需要时再调用本地求解器。','调用本地求解器，比较关键件的应力和变形。'][s.depth];
+ $('note').textContent=data+depth+(s.output.includes(2)?' 整板排样需板幅、工艺间距及方向约束。':'')+(s.output.includes(1)?' 单件图按毛坯轮廓导出。':'')+(s.view&&!dx?' 已允许仅在总装副本上修改外观。':'');
+ const a=['按板材下料任务单执行。',dx?'核对已有 DXF 的文字、图层和分区。':'从总装和工况找全板件，沿传力路径判断用途。'];
+ if(dx&&s.output.includes(0))a.push('整理分区配置，保留原尺寸和组内排布。');
  if(!dx){
  if(s.loads.length)a.push('考虑'+s.loads.map(n=>loads[n]).join('、')+'。');
  a.push(['仅做受力初筛。','关键件能简化就实际计算，不新跑仿真。','关键件先简算，必要时调用本地求解器。','关键件用本地求解器实际仿真，核对强度与功能变形。'][s.depth]);
@@ -97,9 +98,10 @@ function render(){
  a.push('交付数量清单、待核表'+(s.output.length?'和'+s.output.map(n=>out[n]).join('、'):'')+'。');
  if(s.output.includes(2))a.push('满足工艺约束后，优先'+['降低采购成本','减少用板张数','保留可复用余料'][s.nest]+'。');
  if(s.output.length)a.push('出图后回读，隔离待核件。');
+ if(!dx&&s.depth>=2)a.push('列明实算结果和未决项。');
  if(s.report&&!dx)a.push('附计算依据表。');
  if(s.price)a.push('查公开参考价，列来源和未计项。');
- a.push('仅做所选项，不改原件、不外传图纸。');
+ a.push('只做所选项，保留原件，图纸留在本地。');
  $('cmd').textContent=a.join('');
  $('status').textContent='';
 }
