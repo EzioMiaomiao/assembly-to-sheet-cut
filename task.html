@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>板材下料任务单 · Assembly to Sheet Cut</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#122e42;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif;--g:#007569;--line:#dce6e9}
+main{max-width:1024px;margin:24px auto;padding:0 18px}article,aside{background:white;border:1px solid #d1dfe3;border-radius:14px;overflow:hidden;box-shadow:0 6px 26px #16395408}
+article:before{content:"";display:block;height:6px;background:linear-gradient(90deg,var(--g) 56%,#122e42 56%)}
+header{padding:18px 28px 13px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+h1{font-size:27px;letter-spacing:1px;margin:0 0 2px}p{margin:0}small,.hint,footer{font-size:13px;color:#516977}svg{width:108px;height:63px;flex:none}
+button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--g)}button,select{background:white;border:1px solid #b9cdd3;border-radius:7px;padding:7px 14px;font-weight:bold}
+button:hover,select:hover{border-color:var(--g)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3385d7;outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 28px 16px}
+nav button{text-align:left;font-size:16px;padding:9px 14px}nav small{display:block;font-weight:400;margin-top:2px}button[aria-pressed=true],.primary{background:#083748;color:white;border-color:#083748}
+button[aria-pressed=true] small{color:#c4eae7}
+#rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:145px 1fr;border-bottom:1px solid var(--line)}
+.key{display:flex;align-items:center;background:#f6f9fa;font-weight:bold;padding:10px 0 10px 28px}
+.values{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;padding:6px 15px}
+label{display:inline-flex;gap:7px;align-items:center;cursor:pointer;min-height:32px;border-radius:5px;padding:4px 9px}
+label:hover{background:#f4f8f9}label:has(:checked){background:#def4ed;color:#006259;font-weight:600}
+input{margin:0;width:16px;height:16px;flex:none}select{padding:4px 10px;font-weight:400}
+details{padding:11px 28px}summary{cursor:pointer;color:var(--g);font-weight:bold}
+details .row{grid-template-columns:110px 1fr}details .key{padding-left:0;background:white}details .values{padding:6px 0}
+#note{padding:10px 28px;background:#f3f8fa;color:#3d5969;font-size:13px}
+aside{margin-top:13px;padding:17px 26px;border-left:5px solid var(--g)}.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}h2{margin:0 auto 0 0;font-size:18px}
+.primary{background:var(--g);border-color:var(--g)}.primary:hover{background:#05584e}.bar button{font-size:14px}
+#cmd{margin:10px 0 0;line-height:1.8;user-select:all;overflow-wrap:anywhere}#status{color:#006259;font-size:13px}
+footer{padding:12px 6px;text-align:center}noscript{color:#a23b20}
+@media(max-width:780px){main{padding:0 9px;margin:10px auto}header{padding:13px 15px}h1{font-size:23px}svg{width:72px}nav{padding:0 13px 12px;grid-template-columns:1fr 1fr}nav button{font-size:15px;padding:6px 9px}nav small{font-size:12px}.row,details .row{display:block;padding:7px 9px}.key{padding:2px 6px;background:white}.values{padding:2px 0;gap:3px}label{padding:4px 6px;font-size:14px}aside{padding:13px}.bar h2{width:100%}details,#note{padding:10px 14px}#status{order:3}#cmd{font-size:14px}}
+@media print{main{margin:0}button:not([aria-pressed=true]),footer,summary,#status{display:none}article,aside{box-shadow:none}label:not(:has(:checked)){display:none}}
+</style></head>
+<body><main><article><header><div><h1>板材下料任务单</h1><p class="hint">切换预设会重置选项。选好后，把指令和资料一起发给 AI。</p></div>
+<svg viewBox="0 0 120 72" fill="none" stroke="#17435a" stroke-width="1.4" aria-hidden="true"><defs><g id="plate"><path d="M5 22 74 6 114 19 44 36 5 23Z"/><ellipse cx="23" cy="22" rx="4" ry="1.7" fill="white"/><ellipse cx="94" cy="19" rx="4" ry="1.7" fill="white"/><path d="m45 20 26-6 8 4-25 6Z" fill="white"/></g></defs><use href="#plate" y="28" fill="#97b4c6"/><use href="#plate" y="14" fill="#78caba"/><use href="#plate" fill="#dfefef"/></svg></header>
+<noscript>请用浏览器打开本地文件并启用 JavaScript，或使用 README 中的示例指令。</noscript>
+<nav aria-label="任务预设" id="presets"></nav><div id="rows"></div>
+<details id="advanced"><summary>更多条件　·　工况、材料范围、套数与排样</summary><div id="extra"></div></details>
+<div id="note"></div></article>
+<aside><div class="bar"><h2>给 AI 的任务指令</h2><span id="status" role="status"></span><button id="save">保存 TXT</button><button id="copy" class="primary">复制指令</button></div><p id="cmd" aria-live="polite"></p></aside>
+<footer>离线使用 · 仅生成指令，不读取文件、不运行仿真、不上传资料。实际执行取决于 AI 的工具和输入。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[['快速拆板','找全板件，先出清单'],['常规下料','校核关键件，分组出图'],['精细优化','比较方案，重点仿真'],['仅整理 DXF','保留原尺寸，核对分组']];
+const base={depth:1,old:true,material:1,target:0,process:0,ask:0,view:0,output:[0],price:false,report:false,loads:[],stock:[],count:0,nest:0};
+let mode,s;
+function setMode(i){
+ mode=i;
+ s={...base,...[{depth:0,old:false,material:0,output:[]},{},{depth:3,material:2,report:true},{depth:0,old:false,material:0}][i]};
+ $('advanced').open=false;
+ $('presets').innerHTML=presets.map(([a,b],j)=>'<button data-mode="'+j+'" aria-pressed="'+(i===j)+'">'+a+'<small>'+b+'</small></button>').join('');
+ render();
+}
+function row(key,title,arr,multi=false){
+ let opts=arr.map((str,i)=>{
+ let on=multi?s[key].includes(i):s[key]===i;
+ return '<label><input type="'+(multi?'checkbox':'radio')+'" name="'+key+'" value="'+i+'" '+(on?'checked':'')+'>'+str+'</label>';
+ }).join('');
+ return '<div class="row" role="group" aria-label="'+title+'"><div class="key">'+title+'</div><div class="values">'+opts+'</div></div>';
+}
+function flags(title,opts){
+ return '<div class="row"><div class="key">'+title+'</div><div class="values">'+opts.map(([k,v])=>'<label><input type="checkbox" name="'+k+'" '+(s[k]?'checked':'')+'>'+v+'</label>').join('')+'</div></div>';
+}
+const loads=['静载','移动 / 急停','同步带张紧','冲击','振动 / 循环','其他见附件'];
+const stock=['铝合金','碳纤维板','玻纤板','亚克力','PC 耐力板','钢板'];
+const out=['分组核对图','单件 DXF','整板排样 DXF'];
+function render(){
+ let dx=mode===3;
+ let parts=dx?'':row('depth','受力校核',['仅初筛','能算就算','必要时仿真','关键件仿真'])+
+ row('material','选材范围',['按原设计','同厚选材','可建议改厚'])+
+ (s.material?row('target','优先目标',['综合平衡','降低成本','减轻重量','提高刚度']):'');
+ parts+=row('process','二次加工',['按图判断','自己补加工','商家补加工','先列待定'])+
+ row('ask','疑点处理',['集中问一次','不追问，单列待核','逐项确认'])+
+ (dx?'':row('view','总装外观',['不改动','副本标色','副本贴纹理']))+
+ row('output','图纸 · 多选',out,true)+
+ flags('附加项',dx?[['price','查市场参考价']]:[['old','复核已有仿真'],['report','附计算依据表'],['price','查市场参考价']]);
+ $('rows').innerHTML=parts;
+ let qty='<div class="row"><div class="key">需求数量</div><div class="values"><select aria-label="需求数量" name="count">'+['按资料核对','1 套','2 套','3 套','4 套','5 套','10 套','20 套','50 套','100 套'].map((v,i)=>'<option value="'+i+'" '+(s.count===i?'selected':'')+'>'+v+'</option>').join('')+'</select><small>不明确时只列每套用量，不默认整单数量。</small></div></div>';
+ $('extra').innerHTML=(dx?'':row('loads','整机工况',loads,true)+(s.material?row('stock','候选材料',stock,true):''))+qty+
+ (s.output.includes(2)?row('nest','排样目标',['采购成本低','用板张数少','余料便于复用']):'');
+ $('advanced').querySelector('summary').textContent='更多条件　·　'+(dx?'':'工况、'+(s.material?'材料范围、':''))+'套数'+(s.output.includes(2)?'与排样':'');
+ let data=dx?'附现有 DXF、已有订单说明即可。':'附总装与整机工况，说明力从哪里来。';
+ let depth=dx?'无需总装或受力分析。':['只做经验初筛，不作承载保证。','简化合理时实际计算，不新跑仿真。','先算，必要时调用可用的本地求解器。','关键件要求实际仿真，条件不够时标为待验证。'][s.depth];
+ $('note').textContent=data+depth+(s.output.includes(2)?' 整板排样需板幅、工艺间距及方向约束。':'')+(s.output.some(n=>n!==0)?' 生产出图需额外 CAD 或排样工具。':'')+(s.view&&!dx?' 已允许仅在总装副本上修改外观。':'');
+ const a=['按板材下料任务单执行。',dx?'整理已有 DXF，核对文字与分区，核对图保留原尺寸及组内排布。':'从总装和工况找全板件，沿传力路径判断用途。'];
+ if(!dx){
+ if(s.loads.length)a.push('考虑'+s.loads.map(n=>loads[n]).join('、')+'。');
+ a.push(['仅做受力初筛。','关键件能简化就实际计算，不新跑仿真。','关键件先简算，必要时调用本地求解器。','关键件用本地求解器实际仿真，核对强度与功能变形。'][s.depth]);
+ if(s.old)a.push('有仿真资料就复核。');
+ a.push(['保留原材原厚。','同厚选材','比较材料和板厚，改厚仅作建议'][s.material]+(s.material?'，'+['综合平衡','成本优先','轻量优先','刚度优先'][s.target]+'。':''));
+ if(s.material&&s.stock.length)a.push('候选限'+s.stock.map(n=>stock[n]).join('、')+'。');
+ if(s.view)a.push('允许仅在总装副本按材料'+(s.view===1?'标色':'贴纹理，不支持时标色')+'，突出待核件。');
+ }
+ if(s.count)a.push('按'+[0,1,2,3,4,5,10,20,50,100][s.count]+'套核对，避免重复乘算。');
+ a.push(['按图判断后工序','后工序优先自理','后工序优先交商家','二次加工板先列待定'][s.process]+'，'+['关键疑点集中问一次','不追问，疑点单列','关键疑点逐项确认'][s.ask]+'。');
+ a.push('交付数量清单、待核表'+(s.output.length?'和'+s.output.map(n=>out[n]).join('、'):'')+'。');
+ if(s.output.includes(2))a.push('满足工艺约束后，优先'+['降低采购成本','减少用板张数','保留可复用余料'][s.nest]+'。');
+ if(s.output.length)a.push('出图后回读，隔离待核件。');
+ if(s.report&&!dx)a.push('附计算依据表。');
+ if(s.price)a.push('查公开参考价，列来源和未计项。');
+ a.push('仅做所选项，不改原件、不外传图纸。');
+ $('cmd').textContent=a.join('');
+ $('status').textContent='';
+}
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b)setMode(+b.dataset.mode)};
+document.querySelector('article').onchange=e=>{
+ const el=e.target,k=el.name,v=+el.value;
+ if(Array.isArray(s[k]))s[k]=el.checked?[...s[k],v].sort((a,b)=>a-b):s[k].filter(n=>n!==v);
+ else s[k]=el.type==='checkbox'?el.checked:v;
+ render();
+ const replacement=Array.from(document.querySelectorAll('[name="'+k+'"]')).find(n=>n.value===el.value);
+ if(replacement)replacement.focus({preventScroll:true});
+};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('cmd').textContent);$('status').textContent='已复制'}
+ catch{
+ const range=document.createRange();range.selectNodeContents($('cmd'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ $('status').textContent=ok?'已复制':'指令已选中，请手动复制或保存';
+ }
+};
+$('save').onclick=()=>{
+ const u=URL.createObjectURL(new Blob(['\uFEFF'+$('cmd').textContent],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=u;a.download='板材下料任务单.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
+ $('status').textContent='已请求保存';
+};
+setMode(1);
+</script></body></html>
