@@ -1,0 +1,39 @@
+{
+  "notes_reviewed": true,
+  "text_height": 4.5,
+  "groups": [
+    {
+      "source": "plates.dxf",
+      "window": [
+        -6,
+        168,
+        192,
+        294
+      ],
+      "column": 1,
+      "label": "透明 PC / 1 mm"
+    },
+    {
+      "source": "plates.dxf",
+      "window": [
+        -6,
+        -6,
+        192,
+        120
+      ],
+      "column": 2,
+      "label": "玻纤板 / 2 mm"
+    },
+    {
+      "source": "plates.dxf",
+      "window": [
+        274,
+        44,
+        472,
+        170
+      ],
+      "column": 3,
+      "label": "碳纤维板 / 2 mm"
+    }
+  ]
+}
